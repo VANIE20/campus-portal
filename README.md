@@ -7,6 +7,7 @@ A Campus Management Portal built with **Laravel 13** and **Filament v5.12** feat
 From the `campus-portal` directory:
 
 ```bash
+npm install && npm run build
 php artisan migrate:fresh --seed
 php artisan serve
 ```
@@ -38,7 +39,7 @@ Open `http://127.0.0.1:8000` (automatically redirects to `/admin/login`) and sig
   - `Course` `belongsTo` `Department` & `User` (instructor), `hasMany` `Enrollment` (`EnrollmentsRelationManager`)
   - `User` `belongsTo` `Department`, `hasMany` `Enrollment` & `taughtCourses` (`EnrollmentsRelationManager`, `TaughtCoursesRelationManager`)
   - `Enrollment` `belongsTo` `User` (student) & `Course` (with composite unique validation on `(user_id, course_id, semester)`)
-- **3 Dashboard Widgets:** `CampusStatsOverview`, `EnrollmentsByDepartmentChart`, and `LatestEnrollmentsWidget`
+- **5 Dashboard Widgets:** `CampusWelcomeWidget`, `CampusStatsOverview`, `EnrollmentsByDepartmentChart`, `EnrollmentStatusChart`, and `LatestEnrollmentsWidget`
 
 ## Verification
 

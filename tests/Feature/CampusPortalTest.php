@@ -24,7 +24,9 @@ use App\Filament\Resources\UserResource\Pages\ListUsers;
 use App\Filament\Resources\UserResource\RelationManagers\EnrollmentsRelationManager as UserEnrollmentsRelationManager;
 use App\Filament\Resources\UserResource\RelationManagers\TaughtCoursesRelationManager;
 use App\Filament\Widgets\CampusStatsOverview;
+use App\Filament\Widgets\CampusWelcomeWidget;
 use App\Filament\Widgets\EnrollmentsByDepartmentChart;
+use App\Filament\Widgets\EnrollmentStatusChart;
 use App\Filament\Widgets\LatestEnrollmentsWidget;
 use App\Models\Course;
 use App\Models\Department;
@@ -388,7 +390,8 @@ class CampusPortalTest extends TestCase
             ->assertSee('Active Students')
             ->assertSee('Published Courses')
             ->assertSee('Departments')
-            ->assertSee('Active Enrollments');
+            ->assertSee('Active Enrollments')
+            ->assertSee('fi-wi-stats-overview-stat-chart');
 
         $chart = Livewire::test(EnrollmentsByDepartmentChart::class)
             ->assertSuccessful()
@@ -414,7 +417,8 @@ class CampusPortalTest extends TestCase
 
         Livewire::test(CampusStatsOverview::class)
             ->assertSuccessful()
-            ->assertSee('Across 0 active departments');
+            ->assertSee('Across 0 active departments')
+            ->assertDontSee('fi-wi-stats-overview-stat-chart');
 
         $chart = Livewire::test(EnrollmentsByDepartmentChart::class)
             ->assertSuccessful();
@@ -484,5 +488,83 @@ class CampusPortalTest extends TestCase
         $this->assertNotEmpty(DepartmentResource::getGlobalSearchResults('Computer'));
         $this->assertNotEmpty(CourseResource::getGlobalSearchResults('CS-101'));
         $this->assertNotEmpty(EnrollmentResource::getGlobalSearchResults('Fall 2026'));
+    }
+
+    public function test_custom_login_page_renders_split_showcase_demo_hint_and_empty_db_fallback(): void
+    {
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertSee('campus-login-body')
+            ->assertSee('Registrar Sign In')
+            ->assertSee('Academic records, courses, and rosters in one quiet ledger.')
+            ->assertSee('Ready for initial term setup')
+            ->assertSee('Registrar Demo Access')
+            ->assertSee('admin@campus.test');
+
+        $this->seed(DatabaseSeeder::class);
+
+        $this->get('/admin/login')
+            ->assertOk()
+            ->assertSee('Active Departments')
+            ->assertSee('Published Courses')
+            ->assertSee('Active Students')
+            ->assertDontSee('Ready for initial term setup');
+
+        $admin = User::where('email', 'admin@campus.test')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->get('/admin')
+            ->assertOk()
+            ->assertSee('Campus Portal')
+            ->assertSee('REGISTRAR OFFICE')
+            ->assertSee('Academic Year 2026–2027')
+            ->assertSee('Active Term: Fall 2026');
+    }
+
+    public function test_campus_welcome_widget_renders_greeting_term_and_quick_actions(): void
+    {
+        $admin = $this->actingAsAdmin();
+
+        Livewire::test(CampusWelcomeWidget::class)
+            ->assertSuccessful()
+            ->assertSee($admin->name)
+            ->assertSee('Fall 2026 · Academic Year 2026–2027')
+            ->assertSee('New Enrollment')
+            ->assertSee('Create Course')
+            ->assertSee('Add User')
+            ->assertSee(EnrollmentResource::getUrl('create'))
+            ->assertSee(CourseResource::getUrl('create'))
+            ->assertSee(UserResource::getUrl('create'));
+    }
+
+    public function test_enrollment_status_chart_handles_seeded_filtered_and_empty_states(): void
+    {
+        $this->actingAsAdmin();
+
+        $emptyChart = Livewire::test(EnrollmentStatusChart::class)
+            ->assertSuccessful()
+            ->assertSee('Enrollment Standing')
+            ->assertSee('No enrollment statuses yet');
+
+        $this->assertTrue($emptyChart->instance()->isEmpty());
+        $this->assertSame('No enrollments recorded.', $emptyChart->instance()->getChartAssistiveContent());
+
+        $this->seed(DatabaseSeeder::class);
+
+        $seededChart = Livewire::test(EnrollmentStatusChart::class)
+            ->assertSuccessful()
+            ->assertSee('Enrollment Standing')
+            ->assertDontSee('No enrollment statuses yet');
+
+        $this->assertFalse($seededChart->instance()->isEmpty());
+        $this->assertStringContainsString('Enrolled:', (string) $seededChart->instance()->getChartAssistiveContent());
+
+        $seededChart->set('filter', 'Fall 2026')->assertSuccessful();
+        $this->assertFalse($seededChart->instance()->isEmpty());
+
+        $seededChart->set('filter', 'Summer 2027')
+            ->assertSuccessful()
+            ->assertSee('No enrollment statuses yet');
+        $this->assertTrue($seededChart->instance()->isEmpty());
     }
 }

@@ -76,7 +76,7 @@ class DatabaseSeeder extends Seeder
 
         User::create([
             'department_id' => $departments['CS']->id,
-            'name' => 'Dr. Elena Alvarez',
+            'name' => 'Jhuvanie Cagampang',
             'email' => 'admin@campus.test',
             'email_verified_at' => now(),
             'password' => $password,

@@ -21,6 +21,8 @@ use Filament\Forms\Components\ToggleButtons;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontFamily;
+use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -64,6 +66,8 @@ class UserResource extends Resource
         return $schema
             ->components([
                 Section::make('Account & Identity')
+                    ->icon(Heroicon::OutlinedIdentification)
+                    ->iconColor('primary')
                     ->description('Login credentials and campus identifier.')
                     ->columnSpanFull()
                     ->columns(['default' => 1, 'md' => 2])
@@ -92,6 +96,9 @@ class UserResource extends Resource
                             ->placeholder('e.g. STU-2026-001'),
                     ]),
                 Section::make('Campus Role & Profile')
+                    ->icon(Heroicon::OutlinedAcademicCap)
+                    ->iconColor('primary')
+                    ->description('Role permissions, department affiliation, and contact details.')
                     ->columnSpanFull()
                     ->columns(['default' => 1, 'md' => 2])
                     ->schema([
@@ -142,13 +149,16 @@ class UserResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->searchPlaceholder('Search by name, email, or campus ID...')
             ->columns([
                 TextColumn::make('student_code')
                     ->label('Campus ID')
+                    ->fontFamily(FontFamily::Mono)
                     ->searchable()
                     ->sortable()
                     ->placeholder('—'),
                 TextColumn::make('name')
+                    ->weight(FontWeight::Medium)
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('email')

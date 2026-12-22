@@ -20,6 +20,8 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontFamily;
+use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -65,6 +67,9 @@ class EnrollmentResource extends Resource
         return $schema
             ->components([
                 Section::make('Student & Course')
+                    ->icon(Heroicon::OutlinedClipboardDocumentCheck)
+                    ->iconColor('primary')
+                    ->description('Pair a student with a course section and academic semester.')
                     ->columnSpanFull()
                     ->columns(['default' => 1, 'md' => 2])
                     ->schema([
@@ -111,6 +116,9 @@ class EnrollmentResource extends Resource
                             ->displayFormat('M j, Y'),
                     ]),
                 Section::make('Status & Academic Standing')
+                    ->icon(Heroicon::OutlinedAdjustmentsHorizontal)
+                    ->iconColor('primary')
+                    ->description('Registration standing, recorded grade, and financial aid status.')
                     ->columnSpanFull()
                     ->columns(['default' => 1, 'md' => 2])
                     ->schema([
@@ -164,15 +172,18 @@ class EnrollmentResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->searchPlaceholder('Search by student, course code, or semester...')
             ->columns([
                 TextColumn::make('student.name')
                     ->label('Student')
+                    ->weight(FontWeight::Medium)
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('course.code')
                     ->label('Course Code')
                     ->badge()
                     ->color('primary')
+                    ->fontFamily(FontFamily::Mono)
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('course.title')

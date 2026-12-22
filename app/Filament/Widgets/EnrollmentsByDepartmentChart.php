@@ -13,7 +13,10 @@ class EnrollmentsByDepartmentChart extends ChartWidget
 {
     protected static ?int $sort = 2;
 
-    protected int|string|array $columnSpan = 'full';
+    protected int|string|array $columnSpan = [
+        'default' => 'full',
+        'lg' => 1,
+    ];
 
     public ?string $filter = 'all';
 
@@ -21,7 +24,7 @@ class EnrollmentsByDepartmentChart extends ChartWidget
 
     protected ?string $description = 'Total student enrollments grouped by academic department.';
 
-    protected ?string $maxHeight = '260px';
+    protected ?string $maxHeight = '280px';
 
     protected function getType(): string
     {
@@ -37,6 +40,7 @@ class EnrollmentsByDepartmentChart extends ChartWidget
             'all' => 'All Semesters',
             'Fall 2026' => 'Fall 2026',
             'Spring 2027' => 'Spring 2027',
+            'Summer 2027' => 'Summer 2027',
         ];
     }
 
@@ -53,10 +57,39 @@ class EnrollmentsByDepartmentChart extends ChartWidget
                     'label' => 'Enrollments',
                     'data' => $rows->pluck('count')->all(),
                     'backgroundColor' => $rows->pluck('color')->all(),
-                    'borderRadius' => 6,
+                    'borderRadius' => 5,
+                    'maxBarThickness' => 38,
+                    'borderSkipped' => false,
                 ],
             ],
             'labels' => $rows->pluck('name')->all(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function getOptions(): array
+    {
+        return [
+            'plugins' => [
+                'legend' => [
+                    'display' => false,
+                ],
+            ],
+            'scales' => [
+                'x' => [
+                    'grid' => [
+                        'display' => false,
+                    ],
+                ],
+                'y' => [
+                    'beginAtZero' => true,
+                    'ticks' => [
+                        'precision' => 0,
+                    ],
+                ],
+            ],
         ];
     }
 

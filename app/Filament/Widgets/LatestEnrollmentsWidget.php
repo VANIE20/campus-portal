@@ -5,6 +5,10 @@ namespace App\Filament\Widgets;
 use App\Filament\Resources\EnrollmentResource;
 use App\Models\Enrollment;
 use Filament\Actions\Action;
+use Filament\Support\Enums\FontFamily;
+use Filament\Support\Enums\FontWeight;
+use Filament\Support\Enums\IconPosition;
+use Filament\Support\Enums\Size;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -12,7 +16,7 @@ use Filament\Widgets\TableWidget;
 
 class LatestEnrollmentsWidget extends TableWidget
 {
-    protected static ?int $sort = 3;
+    protected static ?int $sort = 4;
 
     protected int|string|array $columnSpan = 'full';
 
@@ -31,13 +35,27 @@ class LatestEnrollmentsWidget extends TableWidget
                     ->whereIn('id', $latestIds),
             )
             ->heading('Recent Enrollments')
+            ->description('Latest student course registrations and current standing.')
+            ->headerActions([
+                Action::make('viewAll')
+                    ->label('View all')
+                    ->icon(Heroicon::OutlinedArrowRight)
+                    ->iconPosition(IconPosition::After)
+                    ->url(EnrollmentResource::getUrl())
+                    ->color('gray')
+                    ->size(Size::Small),
+            ])
             ->columns([
                 TextColumn::make('student.name')
-                    ->label('Student'),
+                    ->label('Student')
+                    ->weight(FontWeight::Medium)
+                    ->description(fn (Enrollment $record): ?string => $record->student?->student_code),
                 TextColumn::make('course.code')
                     ->label('Course')
                     ->badge()
-                    ->color('primary'),
+                    ->color('primary')
+                    ->fontFamily(FontFamily::Mono)
+                    ->description(fn (Enrollment $record): ?string => $record->course?->title),
                 TextColumn::make('semester'),
                 TextColumn::make('status')
                     ->badge()
@@ -53,6 +71,7 @@ class LatestEnrollmentsWidget extends TableWidget
                     ->date('M j, Y'),
             ])
             ->defaultSort('enrolled_at', 'desc')
+            ->striped()
             ->paginated(false)
             ->recordActions([
                 Action::make('open')

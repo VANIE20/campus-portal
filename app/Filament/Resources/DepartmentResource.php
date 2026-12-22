@@ -20,6 +20,8 @@ use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontFamily;
+use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ColorColumn;
 use Filament\Tables\Columns\IconColumn;
@@ -63,6 +65,9 @@ class DepartmentResource extends Resource
         return $schema
             ->components([
                 Section::make('Department Identity')
+                    ->icon(Heroicon::OutlinedBuildingLibrary)
+                    ->iconColor('primary')
+                    ->description('Department code, campus location, and visual chart accent.')
                     ->columnSpanFull()
                     ->columns(['default' => 1, 'md' => 2])
                     ->schema([
@@ -86,6 +91,9 @@ class DepartmentResource extends Resource
                             ->helperText('Displayed in tables and the enrollment chart.'),
                     ]),
                 Section::make('Details & Status')
+                    ->icon(Heroicon::OutlinedDocumentText)
+                    ->iconColor('primary')
+                    ->description('Founding date, operational availability, and academic overview.')
                     ->columnSpanFull()
                     ->columns(['default' => 1, 'md' => 2])
                     ->schema([
@@ -107,15 +115,18 @@ class DepartmentResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->searchPlaceholder('Search by code, department, or building...')
             ->columns([
                 ColorColumn::make('accent_color')
                     ->label('Color'),
                 TextColumn::make('code')
                     ->badge()
                     ->color('primary')
+                    ->fontFamily(FontFamily::Mono)
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('name')
+                    ->weight(FontWeight::Medium)
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('building')

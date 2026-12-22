@@ -20,6 +20,8 @@ use Filament\Forms\Components\ToggleButtons;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\FontFamily;
+use Filament\Support\Enums\FontWeight;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -64,6 +66,9 @@ class CourseResource extends Resource
         return $schema
             ->components([
                 Section::make('Course Details')
+                    ->icon(Heroicon::OutlinedBookOpen)
+                    ->iconColor('primary')
+                    ->description('Catalog code, title, department ownership, and assigned instructor.')
                     ->columnSpanFull()
                     ->columns(['default' => 1, 'md' => 2])
                     ->schema([
@@ -94,6 +99,9 @@ class CourseResource extends Resource
                             ->nullable(),
                     ]),
                 Section::make('Schedule, Capacity & Visibility')
+                    ->icon(Heroicon::OutlinedCalendarDays)
+                    ->iconColor('primary')
+                    ->description('Academic level, credit weight, seat cap, and catalog publication.')
                     ->columnSpanFull()
                     ->columns(['default' => 1, 'md' => 2])
                     ->schema([
@@ -143,13 +151,16 @@ class CourseResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
+            ->searchPlaceholder('Search by course code, title, or instructor...')
             ->columns([
                 TextColumn::make('code')
                     ->badge()
                     ->color('primary')
+                    ->fontFamily(FontFamily::Mono)
                     ->searchable()
                     ->sortable(),
                 TextColumn::make('title')
+                    ->weight(FontWeight::Medium)
                     ->searchable()
                     ->sortable()
                     ->limit(40),
